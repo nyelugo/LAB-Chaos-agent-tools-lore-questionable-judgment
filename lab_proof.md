@@ -212,11 +212,37 @@ check_hawkins_records -> consult_demogorgon
 
 `check_hawkins_records` ran first in **4 of 4** complaints, unprompted — the ordering
 is emergent, not configured. Chain length varied 2–3 and the agent chose
-`creativity_level` itself, reaching `high` without being asked. Against a structured
-pipeline this is the trade: no step is guaranteed, so no step can be relied on for
-grounding. The one tool that carries authority is the one the agent happens to like
-— which is luck, not design. That is precisely why finding #1 matters: when the
-authoritative tool silently under-reports, nothing downstream catches it.
+`creativity_level` itself, reaching `high` without being asked.
+
+### Compared with a structured approach
+
+The same four complaints through a fixed pipeline — always search records, then
+optionally embellish — would differ on every axis that matters here:
+
+| | this agent (free choice) | fixed pipeline |
+|---|---|---|
+| which tools run | model's choice; `gather_party_wisdom` ran **0/4** | every step runs, every time |
+| order | emergent; `records` first 4/4 **by luck**, not design | declared in code |
+| adapting to the complaint | picked `creativity_level: high` unprompted | same path regardless |
+| cost per query | 2–3 tool calls, variable | fixed and predictable |
+| auditing a wrong answer | must read the trace to learn what ran | the code *is* the answer |
+| a dead tool | invisible — nothing reports a tool that never fires | impossible; it's wired in |
+
+The honest summary from this run: the agent bought genuine adaptivity — it varied
+chain length, escalated creativity on its own, and skipped tools that didn't fit —
+and paid for it in guarantees. **No step is guaranteed, so no step can be relied on
+for grounding.** The one tool carrying authority happened to be the one the model
+liked; that is luck holding the system up, and luck is not a control.
+
+Both of this run's other failures are downstream of exactly that. When the
+authoritative tool silently under-reported (#1), no fixed stage existed to catch it.
+When a quarter of the tool surface went unused (#3), nothing reported the gap —
+whereas in a pipeline an unwired tool is a code review away from obvious.
+
+The design rule this suggests: let the agent choose freely over *presentation and
+embellishment*, but put anything the answer's correctness depends on in a step that
+always runs. Here that means the records lookup should not have been the agent's
+choice at all.
 
 ---
 
