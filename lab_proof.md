@@ -159,12 +159,34 @@ state. The system prompt asked the agent to mark invention as invention; it comp
 at the section-heading level and then quietly slipped into the past tense inside the
 prose. Grounded in tool output, misleading about what that output *is*.
 
-### Limitation of the evidence itself
+### 3. A tool the agent never calls — cause isolated by experiment
 
-`gather_party_wisdom` was called **0 times across all four complaints** — the other
-three fired 9 times between them. So one quarter of the tool surface is untested by
-this run. I suspect its description reads as redundant next to `check_hawkins_records`,
-but I have not isolated that, and I am not claiming it as a finding.
+`gather_party_wisdom` was called **0 times across all four complaints**, while the
+other three fired 9 times between them. Rather than guess at why, I ran a controlled
+A/B: same four complaints, same seed, same system prompt, **same function body** — the
+only change was the tool's docstring, rewritten to claim a distinct role ("what to
+actually DO", "complements the records") instead of reading as a second opinion source.
+
+```
+                              A: shipped   B: docstring rewritten
+consult_demogorgon                     4                        4
+check_hawkins_records                  4                        4
+cast_interdimensional_spell            2                        0
+gather_party_wisdom                    0                        3
+```
+
+**0 → 3, with zero change to what the tool does.** It also displaced
+`cast_interdimensional_spell` entirely. The `@tool` docstring is not documentation —
+it is sent to the model and is the only thing the model knows about the tool. Prose
+alone determined which quarter of the tool surface was dead.
+
+This is the same class of problem as finding #1, one level up: there, a lookup failed
+silently and the agent could not tell; here, a whole capability was silently
+unreachable and nothing in the output said so.
+
+**Sample size caveat:** one run per arm, 4 complaints each, `temperature=0.7`. The
+0 → 3 shift with an identical function body is a strong signal, not a measured effect
+size. I would want repeated runs before quoting a number.
 
 ---
 
